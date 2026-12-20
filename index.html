@@ -26,7 +26,27 @@ $('app').classList.remove('hidden');$('admin').classList.toggle('hidden',role!==
 let stopAnswers=null;function clearAnswerListener(){if(stopAnswers){stopAnswers();stopAnswers=null}}function watchAnswers(){if(!current?.active)return;const path='quiz/answers/'+current.question;if(role==='admin'){stopAnswers=onValue(ref(db,path),s=>{answers=s.val()||{};draw()},err=>message('Answers error: '+err.message))}else{stopAnswers=onValue(ref(db,path+'/'+role),s=>{answers[role]=s.val();draw()},err=>message('Answer error: '+err.message))}}
 // One state update per button press. Only quizmaster UID may write this path (enforced in rules).
 async function updateState(state){try{await set(ref(db,'quiz/state'),state)}catch(e){message('Could not update: '+e.message)}}
-$('launch').addEventListener('click',()=>updateState({active:true,question:1,ended:false}));$('next').addEventListener('click',()=>{if(current?.active&&current.question<QUESTIONS.length)updateState({active:true,question:current.question+1,ended:false})});$('reset').addEventListener('click',()=>updateState({active:false,question:0,ended:false}));
+$('launch').addEventListener('click',()=>updateState({active:true,question:1,ended:false}));$('next').addEventListener('click',()=>{if(current?.active&&current.question<QUESTIONS.length)updateState({active:true,question:current.question+1,ended:false})});$('reset').addEventListener('click', async () => {
+  if (!confirm('Reset the quiz and delete all submitted answers?')) {
+    return;
+  }
+
+  try {
+    // Stop the current question on all screens
+    await set(ref(db, 'quiz/state'), {
+      active: false,
+      question: 0,
+      ended: false
+    });
+
+    // Delete all previously submitted answers
+    await set(ref(db, 'quiz/answers'), null);
+
+    alert('Quiz reset successfully!');
+  } catch (error) {
+    alert('Reset failed: ' + error.message);
+  }
+});
 $('answerForm').addEventListener('submit',async e=>{e.preventDefault();const text=$('answer').value.trim();if(!text||!current?.active||answers[role])return;const q=current.question;$('submitAnswer').disabled=true;try{const result=await runTransaction(ref(db,'quiz/answers/'+q+'/'+role),old=>old===null?{text}:undefined,{applyLocally:false});if(!result.committed)message('An answer has already been submitted.');$('answer').value=''}catch(err){$('teamMessage').textContent='Could not submit: '+err.message}finally{$('submitAnswer').disabled=false}});
 </script>
 <script type="module">
