@@ -17,6 +17,6 @@ onAuthStateChanged(auth,user=>{if(unsubscribe){unsubscribe();unsubscribe=null}bo
 el('buzzButton').onclick=async()=>{el('buzzButton').disabled=true;try{await runTransaction(ref(db,'quiz/buzzer'),s=>{if(!s||!s.open||s.winner)return;return {...s,winner:role,open:false}},{applyLocally:false});}catch(e){el('buzzStatus').textContent='Buzz failed: '+e.message}};
 async function update(fn){try{await runTransaction(ref(db,'quiz/buzzer'),s=>fn(s||{round:0,open:false,winner:null}),{applyLocally:false})}catch(e){el('buzzStatus').textContent='Control failed: '+e.message}}
 el('openBuzz').onclick=()=>update(s=>({round:(s.round||0)+1,open:true,winner:null}));
-el('resetBuzz').onclick=()=>update(s=>({round:(s.round||0)+1,open:false,winner:null}));
+el('resetBuzz').onclick=()=>update(s=>({round:(s.round||0)+1,open:true,winner:null}));
 el('closeBuzz').onclick=()=>update(s=>({...s,open:false}));
 el('otherBuzz').onclick=()=>update(s=>s.winner?{round:(s.round||0)+1,open:false,winner:s.winner==='team1'?'team2':'team1'}:undefined);
