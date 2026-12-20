@@ -8,7 +8,7 @@ import {getDatabase,ref,onValue,set,runTransaction} from 'https://www.gstatic.co
 const firebaseConfig={apiKey:'AIzaSyCMiN2lfDmVqGTsZbmrmkyRrqDW0RvvOhE',authDomain:'teamquiztest.firebaseapp.com',databaseURL:'https://teamquiztest-default-rtdb.europe-west1.firebasedatabase.app',projectId:'teamquiztest',storageBucket:'teamquiztest.firebasestorage.app',messagingSenderId:'340147261969',appId:'1:340147261969:web:3157e2ee9842f633ea17b0'};
 // Replace all three values with the Firebase Authentication UIDs for your quizmaster and team accounts.
 const USERS={admin:'o3pQcqk8QgVnGD6pKJfcqhbGMAf2',team1:'lo4m9BjcmhN5AZz5oifpdGsRVmY2',team2:'2EcKT6xeJzNdgYU6J9TAPTBFVjv1'};
-const QUESTIONS=['What is the capital of Australia?','How many sides does a hexagon have?','Which planet is known as the Red Planet?'];
+const QUESTIONS=['LLWN TFRC HRST MSSY','RCK NRN DTH CHR STM STR','FRY TLF NWY RK','FLZ NVDD','CHR STMS TMD NTL TTHB LLSND'];
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search), requested=params.get('role')||'team1';
 const roles=['admin','team1','team2'];const role=roles.includes(requested)?requested:'team1';
 $('loginTitle').textContent=role==='admin'?'Quizmaster sign in':(role==='team1'?'Team 1':'Team 2')+' sign in';$('roleHint').textContent='Use the login assigned to this screen.';
@@ -65,12 +65,8 @@ const historyDb = getDatabase(historyApp);
 
 const quizmasterUID = "o3pQcqk8QgVnGD6pKJfcqhbGMAf2";
 
-const historyQuestions = [
-  "What is the capital of Australia?",
-  "How many sides does a hexagon have?",
-  "Which planet is known as the Red Planet?"
-];
-
+const historyQuestions = [['LLWN TFRC HRST MSSY','RCK NRN DTH CHR STM STR','FRY TLF NWY RK','FLZ NVDD','CHR STMS TMD NTL TTHB LLSND'];
+ 
 const historySection = document.createElement("section");
 historySection.innerHTML = `
   <h2>Question History</h2>
