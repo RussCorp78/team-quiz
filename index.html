@@ -28,4 +28,105 @@ let stopAnswers=null;function clearAnswerListener(){if(stopAnswers){stopAnswers(
 async function updateState(state){try{await set(ref(db,'quiz/state'),state)}catch(e){message('Could not update: '+e.message)}}
 $('launch').addEventListener('click',()=>updateState({active:true,question:1,ended:false}));$('next').addEventListener('click',()=>{if(current?.active&&current.question<QUESTIONS.length)updateState({active:true,question:current.question+1,ended:false})});$('reset').addEventListener('click',()=>updateState({active:false,question:0,ended:false}));
 $('answerForm').addEventListener('submit',async e=>{e.preventDefault();const text=$('answer').value.trim();if(!text||!current?.active||answers[role])return;const q=current.question;$('submitAnswer').disabled=true;try{const result=await runTransaction(ref(db,'quiz/answers/'+q+'/'+role),old=>old===null?{text}:undefined,{applyLocally:false});if(!result.committed)message('An answer has already been submitted.');$('answer').value=''}catch(err){$('teamMessage').textContent='Could not submit: '+err.message}finally{$('submitAnswer').disabled=false}});
-</script></body></html>
+</script>
+<script type="module">
+import { getApp } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import { getAuth, onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import { getDatabase, ref, onValue } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const historyApp = getApp();
+const historyAuth = getAuth(historyApp);
+const historyDb = getDatabase(historyApp);
+
+const quizmasterUID = "o3pQcqk8QgVnGD6pKJfcqhbGMAf2";
+
+const historyQuestions = [
+  "What is the capital of Australia?",
+  "How many sides does a hexagon have?",
+  "Which planet is known as the Red Planet?"
+];
+
+const historySection = document.createElement("section");
+historySection.innerHTML = `
+  <h2>Question History</h2>
+  <div id="historyContent">Loading history...</div>
+`;
+
+document.getElementById("admin").appendChild(historySection);
+
+const historyAnswers = {};
+let historyListeners = [];
+
+function displayHistory() {
+  const container = document.getElementById("historyContent");
+  container.replaceChildren();
+
+  historyQuestions.forEach((question, index) => {
+    const number = index + 1;
+    const answers = historyAnswers[number] || {};
+
+    if (!answers.team1 && !answers.team2) return;
+
+    const block = document.createElement("div");
+    block.style.marginBottom = "24px";
+
+    const title = document.createElement("h3");
+    title.textContent = `Question ${number}: ${question}`;
+    block.appendChild(title);
+
+    ["team1", "team2"].forEach((team, i) => {
+      const paragraph = document.createElement("p");
+      const label = document.createElement("strong");
+      label.textContent = `Team ${i + 1}: `;
+
+      paragraph.appendChild(label);
+      paragraph.appendChild(
+        document.createTextNode(
+          answers[team]?.text || "No answer submitted"
+        )
+      );
+
+      block.appendChild(paragraph);
+    });
+
+    container.appendChild(block);
+  });
+
+  if (!container.children.length) {
+    container.textContent = "No previous answers yet.";
+  }
+}
+
+onAuthStateChanged(historyAuth, user => {
+  historyListeners.forEach(unsubscribe => unsubscribe());
+  historyListeners = [];
+
+  historySection.hidden = !user || user.uid !== quizmasterUID;
+
+  if (historySection.hidden) return;
+
+  historyQuestions.forEach((question, index) => {
+    const number = index + 1;
+
+    const unsubscribe = onValue(
+      ref(historyDb, `quiz/answers/${number}`),
+      snapshot => {
+        historyAnswers[number] = snapshot.val() || {};
+        displayHistory();
+      },
+      error => {
+        document.getElementById("historyContent").textContent =
+          "Unable to load history: " + error.message;
+      }
+    );
+
+    historyListeners.push(unsubscribe);
+  });
+});
+</script>
+</body></html>
