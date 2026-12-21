@@ -18,6 +18,21 @@ const el=id=>document.getElementById(id);
 const audio={team1:new Audio('Team1.mp3'),team2:new Audio('Team2.mp3')};
 Object.values(audio).forEach(a=>a.preload='auto');
 let soundEnabled=true,lastBuzzKey=null,buzzer=null,unsubscribe=null;
+document.addEventListener('click', async function initialiseAudio() {
+  for (const sound of Object.values(audio)) {
+    try {
+      sound.muted = true;
+      await sound.play();
+      sound.pause();
+      sound.currentTime = 0;
+      sound.muted = false;
+    } catch (error) {
+      console.log('Audio initialisation:', error);
+    }
+  }
+
+  document.removeEventListener('click', initialiseAudio);
+}, { once: true });
 el('enableBuzzSound').onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();await c.resume();const osc=c.createOscillator(),gain=c.createGain();gain.gain.value=0;osc.connect(gain);gain.connect(c.destination);osc.start();osc.stop(c.currentTime+.01);soundEnabled=true;el('enableBuzzSound').textContent='Sound enabled';el('enableBuzzSound').disabled=true;}catch(e){el('buzzStatus').textContent='Sound permission failed: '+e.message}};
 function show(s){buzzer=s;const winner=s?.winner||null;const open=!!s?.open;el('buzzStatus').textContent=winner?(winner==='team1'?'Team 1':'Team 2')+' buzzed first!':open?'Buzzers are OPEN':'Waiting for quizmaster';el('buzzButton').disabled =
   !open ||
