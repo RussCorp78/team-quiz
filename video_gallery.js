@@ -14,6 +14,21 @@ if(uids[role]){
   const label=r=>r==='admin'?'Quizmaster':r==='team1'?'Team 1':'Team 2';
   panel.innerHTML=`<h2>Live Team Gallery</h2><p id="galleryStatus" aria-live="polite">Not connected</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">${Object.keys(uids).map(r=>`<div><strong>${label(r)}${r===role?' (you)':''}</strong><video id="gallery_${r}" autoplay playsinline ${r===role?'muted':''} style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#1b293c;border-radius:10px"></video><small id="state_${r}">${r===role?'Local preview':'Waiting for connection'}</small></div>`).join('')}</div><button type="button" id="galleryJoin">Join Video Gallery</button><button type="button" id="galleryMute" disabled>Mute My Microphone</button><button type="button" id="galleryLeave" disabled>Leave Gallery</button><p>For testing, use headphones and join on each device. If a remote tile says Tap to play, tap it.</p>`;
   host.appendChild(panel);
+  // Add microphone indicators beneath each video
+['admin', 'team1', 'team2'].forEach(team => {
+  const video = panel.querySelector('#gallery_' + team);
+
+  const indicator = document.createElement('div');
+  indicator.id = 'micIndicator_' + team;
+
+  indicator.style.padding = '8px';
+  indicator.style.marginTop = '5px';
+  indicator.style.borderRadius = '8px';
+  indicator.style.fontWeight = 'bold';
+  indicator.style.textAlign = 'center';
+
+  video.insertAdjacentElement('afterend', indicator);
+});
   const $=id=>panel.querySelector('#'+id);
   const auth=getAuth(getApp()),db=getDatabase(getApp());
   const myPairs=pairs.filter(p=>p[0]===role||p[1]===role);
@@ -22,14 +37,21 @@ if(uids[role]){
   let buzzerWinner = null;
 let userMuted = false;
 
+let microphoneTimer = null;
+let microphoneDelayFinished = false;
+
 function updateMicrophone() {
+
   if (!local) return;
 
   const allowedToSpeak =
     role === 'admin' ||
     buzzerWinner === role;
 
-  const microphoneOn = allowedToSpeak && !userMuted;
+  const microphoneOn =
+    allowedToSpeak &&
+    !userMuted &&
+    (role === 'admin' || microphoneDelayFinished);
 
   local.getAudioTracks().forEach(track => {
     track.enabled = microphoneOn;
@@ -38,13 +60,81 @@ function updateMicrophone() {
   $('galleryMute').textContent = userMuted
     ? 'Unmute My Microphone'
     : 'Mute My Microphone';
+
+  // Update microphone indicators
+  ['admin', 'team1', 'team2'].forEach(team => {
+
+    const indicator =
+      document.getElementById('micIndicator_' + team);
+
+    if (!indicator) return;
+
+    const teamAllowed =
+      team === 'admin' ||
+      buzzerWinner === team;
+
+    const locallyMuted =
+      team === role && userMuted;
+
+    const waiting =
+      team !== 'admin' &&
+      buzzerWinner === team &&
+      !microphoneDelayFinished;
+
+    if (!teamAllowed || locallyMuted) {
+
+      indicator.textContent = '🔇 Muted';
+      indicator.style.background = '#ffe4e4';
+      indicator.style.color = '#9b1c1c';
+
+    } else if (waiting) {
+
+      indicator.textContent = '⏳ Microphone opening...';
+      indicator.style.background = '#fff3cd';
+      indicator.style.color = '#856404';
+
+    } else {
+
+      indicator.textContent = '🎤 Microphone on';
+      indicator.style.background = '#d4edda';
+      indicator.style.color = '#155724';
+    }
+  });
 }
   onValue(ref(db, 'quiz/buzzer'), snapshot => {
-  const buzzerState = snapshot.val();
 
-  buzzerWinner = buzzerState?.winner || null;
+  const buzzerState = snapshot.val();
+  const newWinner = buzzerState?.winner || null;
+
+  if (microphoneTimer) {
+    clearTimeout(microphoneTimer);
+    microphoneTimer = null;
+  }
+
+  const winnerChanged = newWinner !== buzzerWinner;
+
+  buzzerWinner = newWinner;
+
+  if (winnerChanged) {
+    microphoneDelayFinished = false;
+  }
 
   updateMicrophone();
+
+  if (
+    buzzerWinner &&
+    !microphoneDelayFinished
+  ) {
+
+    microphoneTimer = setTimeout(() => {
+
+      microphoneDelayFinished = true;
+      microphoneTimer = null;
+
+      updateMicrophone();
+
+    }, 1500);
+  }
 });
   const status=t=>{$('galleryStatus').textContent=t;console.info('[gallery]',t)};
   const state=(r,t)=>{$('state_'+r).textContent=t;};
