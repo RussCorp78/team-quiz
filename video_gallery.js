@@ -19,6 +19,33 @@ if(uids[role]){
   const myPairs=pairs.filter(p=>p[0]===role||p[1]===role);
   const base=p=>'quiz/videoCalls/'+p[2];
   let local=null,joined=false,peers=new Map(),offerWatchers=[],generation=0;
+  let buzzerWinner = null;
+let userMuted = false;
+
+function updateMicrophone() {
+  if (!local) return;
+
+  const allowedToSpeak =
+    role === 'admin' ||
+    buzzerWinner === role;
+
+  const microphoneOn = allowedToSpeak && !userMuted;
+
+  local.getAudioTracks().forEach(track => {
+    track.enabled = microphoneOn;
+  });
+
+  $('galleryMute').textContent = userMuted
+    ? 'Unmute My Microphone'
+    : 'Mute My Microphone';
+}
+  onValue(ref(db, 'quiz/buzzer'), snapshot => {
+  const buzzerState = snapshot.val();
+
+  buzzerWinner = buzzerState?.winner || null;
+
+  updateMicrophone();
+});
   const status=t=>{$('galleryStatus').textContent=t;console.info('[gallery]',t)};
   const state=(r,t)=>{$('state_'+r).textContent=t;};
   const safe=async(fn)=>{try{await fn()}catch(e){status('Connection error: '+e.message);console.error(e)}};
@@ -82,13 +109,20 @@ if(uids[role]){
    try{
     local=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     $('gallery_'+role).srcObject=local;joined=true;const gen=++generation;
+    userMuted = false;
+updateMicrophone();
+
     $('galleryMute').disabled=false;$('galleryLeave').disabled=false;
     for(const p of myPairs)if(p[1]===role)watch(p,gen);
     for(const p of myPairs)if(p[0]===role)await offer(p);
     status('Joined. Waiting for peers...');
    }catch(e){await leave();status('Could not join: '+e.message);}
   });
-  $('galleryMute').addEventListener('click',()=>{if(!local)return;const tracks=local.getAudioTracks();const enabled=!tracks.some(t=>t.enabled);tracks.forEach(t=>t.enabled=enabled);$('galleryMute').textContent=enabled?'Mute My Microphone':'Unmute My Microphone';});
+  $('galleryMute').addEventListener('click', () => {
+  userMuted = !userMuted;
+
+  updateMicrophone();
+});
   $('galleryLeave').addEventListener('click',leave);
   onAuthStateChanged(auth,user=>{panel.hidden=!(user&&user.uid===uids[role]);if(panel.hidden&&joined)void leave();});
   window.addEventListener('pagehide',()=>{for(const c of peers.values())c.pc.close();if(local)local.getTracks().forEach(t=>t.stop());});
