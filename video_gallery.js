@@ -57,6 +57,15 @@ function updateMicrophone() {
     track.enabled = microphoneOn;
   });
 
+const micTracks = local.getAudioTracks();
+
+$('galleryStatus').textContent =
+  'Role: ' + role +
+  ' | Winner: ' + (buzzerWinner || 'none') +
+  ' | User muted: ' + userMuted +
+  ' | Delay finished: ' + microphoneDelayFinished +
+  ' | Mic enabled: ' + micTracks.some(track => track.enabled); 
+ 
   $('galleryMute').textContent = userMuted
     ? 'Unmute My Microphone'
     : 'Mute My Microphone';
