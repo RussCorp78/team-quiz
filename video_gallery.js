@@ -63,7 +63,17 @@ if(users[role]){
       const c={pc,session,peer,unsubs:[],remoteReady:false,queued:[]};connections.set(p.id,c);
       stream.getTracks().forEach(track=>pc.addTrack(track,stream));
       pc.ontrack=e=>{const video=$('gallery_'+peer);if(e.streams[0]){video.srcObject=e.streams[0];video.play().catch(()=>{$('state_'+peer).textContent='Tap video to enable playback';});}};
-      pc.onconnectionstatechange=()=>{$('state_'+peer).textContent=pc.connectionState;if(pc.connectionState==='failed')status('Connection to '+peer+' failed. A TURN relay may be required.');};
+      pc.onconnectionstatechange = () => {
+  $('state_' + peer).textContent =
+    'Connection: ' + pc.connectionState +
+    ' | ICE: ' + pc.iceConnectionState;
+};
+
+pc.oniceconnectionstatechange = () => {
+  $('state_' + peer).textContent =
+    'Connection: ' + pc.connectionState +
+    ' | ICE: ' + pc.iceConnectionState;
+};
       const own=role+'Candidates',other=peer+'Candidates';
       pc.onicecandidate=e=>{if(e.candidate&&joined)push(ref(db,path(p)+'/'+own),{session,candidate:e.candidate.toJSON()}).catch(err=>status('Candidate write error: '+err.message));};
       c.unsubs.push(onChildAdded(ref(db,path(p)+'/'+other),s=>{const v=s.val();if(!v||v.session!==session||!v.candidate)return;if(!c.remoteReady)c.queued.push(v.candidate);else pc.addIceCandidate(v.candidate).catch(console.warn);},err=>status('Candidate read error: '+err.message)));
