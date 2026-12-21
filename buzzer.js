@@ -78,7 +78,7 @@ function show(s){
 }
 onAuthStateChanged(auth,user=>{
   if(unsubscribe){unsubscribe();unsubscribe=null;}
-  box.hidden=!(user&&ids[role]===user.uid);
+   box.hidden=false;
   if(box.hidden) return;
   unsubscribe=onValue(ref(db,'quiz/buzzer'),snapshot=>show(snapshot.val()),error=>{
     el('buzzStatus').textContent='Buzzer error: '+error.message;
