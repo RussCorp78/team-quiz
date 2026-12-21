@@ -8,7 +8,7 @@ const box=document.createElement('section');box.id='buzzerPanel';box.hidden=true
 box.innerHTML='<h2>Christmas Buzzer</h2><p id="buzzStatus" aria-live="polite">Waiting for quizmaster</p><button type="button" id="enableBuzzSound">Enable Sound</button><button type="button" id="buzzButton" disabled>BUZZ!</button><div id="buzzAdmin" hidden><button type="button" id="openBuzz">Open Buzzers</button><button type="button" id="otherBuzz">Give Other Team a Chance</button><button type="button" id="resetBuzz">Reset Buzzers</button><button type="button" id="closeBuzz">Close Buzzers</button></div>';
 (document.querySelector('main')||document.body).appendChild(box);
 const el=id=>document.getElementById(id);
-const audio={team1:new Audio('sounds/team1.mp3'),team2:new Audio('sounds/team2.mp3')};
+const audio={team1:new Audio('Team1.mp3'),team2:new Audio('Team2.mp3')};
 Object.values(audio).forEach(a=>a.preload='auto');
 let soundEnabled=false,lastBuzzKey=null,buzzer=null,unsubscribe=null;
 el('enableBuzzSound').onclick=async()=>{try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();await c.resume();const osc=c.createOscillator(),gain=c.createGain();gain.gain.value=0;osc.connect(gain);gain.connect(c.destination);osc.start();osc.stop(c.currentTime+.01);soundEnabled=true;el('enableBuzzSound').textContent='Sound enabled';el('enableBuzzSound').disabled=true;}catch(e){el('buzzStatus').textContent='Sound permission failed: '+e.message}};
