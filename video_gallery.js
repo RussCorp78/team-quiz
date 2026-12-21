@@ -23,6 +23,22 @@ if(users[role]){
       <button type="button" id="galleryLeave" disabled>Leave Gallery</button>
       <p style="font-size:.9em">Use headphones to avoid feedback. Everyone can hear everyone during this initial test.</p>`;
     host.appendChild(panel);
+    // Allow participants to start remote video playback manually
+['admin', 'team1', 'team2'].forEach(team => {
+  if (team === role) return;
+
+  const video = panel.querySelector('#gallery_' + team);
+
+  video.addEventListener('click', async () => {
+    try {
+      await video.play();
+    } catch (error) {
+      console.error('Video playback failed:', error);
+      panel.querySelector('#state_' + team).textContent =
+        'Playback error: ' + error.name;
+    }
+  });
+});
     const $=id=>panel.querySelector('#'+id);
     const db=getDatabase(getApp()),auth=getAuth(getApp());
     const activePairs=pairs.filter(p=>p.caller===role||p.callee===role);
