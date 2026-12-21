@@ -6,7 +6,14 @@ const role=new URLSearchParams(location.search).get('role')||'team1';
 const db=getDatabase(getApp()),auth=getAuth(getApp());
 const box=document.createElement('section');box.id='buzzerPanel';box.hidden=true;
 box.innerHTML='<h2>Christmas Buzzer</h2><p id="buzzStatus" aria-live="polite">Waiting for quizmaster</p><button type="button" id="enableBuzzSound" hidden>Enable Sound</button><button type="button" id="buzzButton" disabled>BUZZ!</button><div id="buzzAdmin" hidden><button type="button" id="openBuzz">Open Buzzers</button><button type="button" id="otherBuzz">Give Other Team a Chance</button><button type="button" id="resetBuzz">Reset Buzzers</button><button type="button" id="closeBuzz">Close Buzzers</button></div>';
-(document.querySelector('main')||document.body).appendChild(box);
+const teamSection = document.getElementById('team');
+
+if (role === 'admin') {
+  (document.querySelector('main') || document.body).appendChild(box);
+} else if (teamSection) {
+  teamSection.appendChild(box);
+}
+
 const el=id=>document.getElementById(id);
 const audio={team1:new Audio('Team1.mp3'),team2:new Audio('Team2.mp3')};
 Object.values(audio).forEach(a=>a.preload='auto');
