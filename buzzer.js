@@ -18,7 +18,8 @@ function show(s){buzzer=s;const winner=s?.winner||null;const open=!!s?.open;el('
   s?.excluded === role ||
   !['team1', 'team2'].includes(role);el('buzzAdmin').hidden=role!=='admin';const key=winner?(s.round+':'+winner):null;if(key&&key!==lastBuzzKey&&soundEnabled){const a=audio[winner];a.currentTime=0;a.play().catch(()=>{el('buzzStatus').textContent+=' (Sound blocked; tap Enable Sound)'});}lastBuzzKey=key;}
 onAuthStateChanged(auth,user=>{if(unsubscribe){unsubscribe();unsubscribe=null}box.hidden=!(user&&ids[role]===user.uid);if(box.hidden)return;unsubscribe=onValue(ref(db,'quiz/buzzer'),snap=>show(snap.val()),err=>{el('buzzStatus').textContent='Buzzer error: '+err.message});});
-el('buzzButton').onclick=async()=>{el('buzzButton').disabled=true;try{await runTransaction(ref(db,'quiz/buzzer'),s=>{if(!s||!s.open||s.winner)return;return {...s,winner:role,open:false}},{applyLocally:false});}catch(e){el('buzzStatus').textContent='Buzz failed: '+e.message}};
+el('buzzButton').onclick=async()=>{el('buzzButton').disabled=true;try{await runTransaction(ref(db,'quiz/buzzer'),s=>{if(!s||!s.open||s.winner)return;if (s.excluded === role) return;
+return {...s, winner: role, open: false};},{applyLocally:false});}catch(e){el('buzzStatus').textContent='Buzz failed: '+e.message}};
 async function update(fn){try{await runTransaction(ref(db,'quiz/buzzer'),s=>fn(s||{round:0,open:false,winner:null}),{applyLocally:false})}catch(e){el('buzzStatus').textContent='Control failed: '+e.message}}
 el('openBuzz').onclick=()=>update(s=>({round:(s.round||0)+1,open:true,winner:null}));
 el('resetBuzz').onclick=()=>update(s=>({round:(s.round||0)+1,open:true,winner:null}));
