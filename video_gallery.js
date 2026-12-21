@@ -62,7 +62,7 @@ if(users[role]){
       const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
       const c={pc,session,peer,unsubs:[],remoteReady:false,queued:[]};connections.set(p.id,c);
       stream.getTracks().forEach(track=>pc.addTrack(track,stream));
-      pc.ontrack=e=>{const video=$('gallery_'+peer);if(e.streams[0]){video.srcObject=e.streams[0];video.play().catch(()=>{$('state_'+peer).textContent='Tap video to enable playback';});}};
+      pc.ontrack=e=>{const video=$('gallery_'+peer);if(e.streams[0]){video.srcObject=e.streams[0];video.play().catch(()=>{console.warn('Video playback could not start for', peer);});}};
       pc.onconnectionstatechange = () => {
   $('state_' + peer).textContent =
     'Connection: ' + pc.connectionState +
