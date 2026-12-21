@@ -70,6 +70,15 @@ function show(s){
   const winner=s?.winner||null;
   const open=!!s?.open;
   el('buzzStatus').textContent=winner?(winner==='team1'?'Team 1':'Team 2')+' buzzed first!':open?'Buzzers are OPEN':'Waiting for quizmaster';
+  console.log('Buzzer check:', {
+  role: role,
+  open: open,
+  winner: winner,
+  excluded: s?.excluded
+});
+
+el('buzzStatus').textContent +=
+  ` | Role: ${role} | Excluded: ${s?.excluded || 'none'}`;
   el('buzzButton').disabled=!open||!!winner||s?.excluded===role||!['team1','team2'].includes(role);
   el('buzzAdmin').hidden=role!=='admin';
   const key=winner?`${s.round}:${winner}`:null;
