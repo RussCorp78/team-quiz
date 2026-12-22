@@ -19,7 +19,7 @@ const days=[
   {clue:'Tony Stark’s walking in the Peak District',answer:'Iron Man’s gone hiking'},
   {clue:'Bruce Banner’s begun fixing his leaky taps',answer:'Hulk’s started plumbing'}
 ];
-const mediaPath=day=>`images/day${day}.${day===11?'mp4':'png'}`;
+const mediaPath=day=>`images/day${day}.${day===11?'gif':'png'}`;
 const ordinal=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'];
 if(users[role]){
   const auth=getAuth(getApp()),db=getDatabase(getApp());
@@ -45,16 +45,16 @@ if(users[role]){
     if(role==='admin')root.appendChild(panel);else root.insertBefore(panel,root.querySelector('#buzzerPanel'));
     const $=id=>panel.querySelector('#'+id);
     let state=null,unsub=null;
-    function renderMedia(container,day){
-      container.replaceChildren();
-      const url=mediaPath(day);
-      if(day===11){
-        const v=document.createElement('video');v.src=url;v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.controls=false;
-        container.appendChild(v);v.play().catch(()=>{});
-      }else{
-        const img=document.createElement('img');img.src=url;img.alt=`Illustrated hint for day ${day}`;container.appendChild(img);
-      }
-    }
+    function renderMedia(container, day) {
+  container.replaceChildren();
+
+  const img = document.createElement('img');
+
+  img.src = mediaPath(day);
+  img.alt = `Illustrated hint for day ${day}`;
+
+  container.appendChild(img);
+}
     function display(s){
       const active=!!s&&s.mode!=='off';
       panel.hidden=!active&&role!=='admin';
