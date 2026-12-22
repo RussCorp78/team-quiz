@@ -66,11 +66,8 @@ if(users[role]){
       d.replaceChildren();
       const h=document.createElement('h2');h.textContent=s.mode==='finale'?`Finale: Day ${day}`:`On the ${ordinal[day-1]} day of Christmas...`;d.appendChild(h);
       if(s.mode==='finale'){
-  const media=document.createElement('div');
-  media.id='round2Media';
-  d.appendChild(media);
-  renderMedia(media,day);
-}
+        const media=document.createElement('div');media.id='round2Media';d.appendChild(media);renderMedia(media,day);
+        const a=document.createElement('p');a.id='round2Answer';a.textContent=info.answer;d.appendChild(a);
       }else{
         const clue=document.createElement('p');clue.id='round2Clue';clue.textContent='…'+info.clue;d.appendChild(clue);
         if(s.stage==='hint'||s.stage==='answer'){
