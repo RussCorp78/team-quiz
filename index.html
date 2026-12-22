@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Quiz Test</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Quiz Test</title><style>
 :root{font-family:system-ui,Arial,sans-serif;color:#172334;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:36px auto;padding:20px}section{background:white;border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 4px 20px #162b4612}h1{margin:0 0 8px}h2{margin-top:0}label{display:block;margin:12px 0 5px;font-weight:600}input,button{font:inherit}input{width:100%;padding:12px;border:1px solid #a5b2c2;border-radius:8px}button{background:#155ec1;color:white;border:0;border-radius:8px;padding:12px 16px;margin:8px 8px 0 0;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.muted{color:#536273}.error{color:#a11616;white-space:pre-wrap}.success{color:#136a37}.badge{background:#e6f0ff;border-radius:20px;padding:5px 10px;display:inline-block}.answer{background:#f4f7fb;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none}button.secondary{background:#485b70} 
   
 [hidden] {
@@ -18,7 +18,7 @@
 </style></head>
   
 <body>
-  <main><h1>Team Quiz Test</h1><p class="muted">Live two-team quiz · 5 questions</p><section id="login"><h2 id="loginTitle">Sign in</h2><p class="muted" id="roleHint"></p><form id="loginForm"><label for="email">Email</label><input id="email" type="email" required autocomplete="username"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"><button>Sign in</button></form><p class="error" id="loginError" role="alert"></p></section><div id="app" class="hidden"><section><span class="badge" id="who"></span><button id="logout" class="secondary" type="button">Sign out</button><p id="status" class="muted" aria-live="polite">Connecting...</p></section><section id="admin" class="hidden"><h2>Quizmaster controls</h2><p id="adminQuestion"></p><button id="launch" type="button">Launch Question 1</button><button id="next" type="button">Next question</button><button id="reset" type="button" class="secondary">Reset quiz</button><h3>Submissions</h3><p id="a1"></p><div id="v1" class="answer"></div><p id="a2"></p><div id="v2" class="answer"></div></section><section id="team" class="hidden"><h2 id="teamHeading">Waiting for quizmaster</h2><p id="questionText"></p><form id="answerForm" class="hidden"><label for="answer">Your answer</label><input id="answer" maxlength="500" required autocomplete="off"><button id="submitAnswer">Submit answer</button></form><p id="teamMessage" aria-live="polite"></p></section></div></main>
+  <main><h1>Team Quiz Test</h1><p class="muted">Live two-team quiz · 3 questions</p><section id="login"><h2 id="loginTitle">Sign in</h2><p class="muted" id="roleHint"></p><form id="loginForm"><label for="email">Email</label><input id="email" type="email" required autocomplete="username"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"><button>Sign in</button></form><p class="error" id="loginError" role="alert"></p></section><div id="app" class="hidden"><section><span class="badge" id="who"></span><button id="logout" class="secondary" type="button">Sign out</button><p id="status" class="muted" aria-live="polite">Connecting...</p></section><section id="admin" class="hidden"><h2>Quizmaster controls</h2><p id="adminQuestion"></p><button id="launch" type="button">Launch Question 1</button><button id="next" type="button">Next question</button><button id="reset" type="button" class="secondary">Reset quiz</button><h3>Submissions</h3><p id="a1"></p><div id="v1" class="answer"></div><p id="a2"></p><div id="v2" class="answer"></div></section><section id="team" class="hidden"><h2 id="teamHeading">Waiting for quizmaster</h2><p id="questionText"></p><form id="answerForm" class="hidden"><label for="answer">Your answer</label><input id="answer" maxlength="500" required autocomplete="off"><button id="submitAnswer">Submit answer</button></form><p id="teamMessage" aria-live="polite"></p></section></div></main>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -67,7 +67,102 @@ $('launch').addEventListener('click',()=>updateState({active:true,question:1,end
 });
 $('answerForm').addEventListener('submit',async e=>{e.preventDefault();const text=$('answer').value.trim();if(!text||!current?.active||answers[role])return;const q=current.question;$('submitAnswer').disabled=true;try{const result=await runTransaction(ref(db,'quiz/answers/'+q+'/'+role),old=>old===null?{text}:undefined,{applyLocally:false});if(!result.committed)message('An answer has already been submitted.');$('answer').value=''}catch(err){$('teamMessage').textContent='Could not submit: '+err.message}finally{$('submitAnswer').disabled=false}});
 </script>
+<script type="module">
+import { getApp } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
+import { getAuth, onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import { getDatabase, ref, onValue } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const historyApp = getApp();
+const historyAuth = getAuth(historyApp);
+const historyDb = getDatabase(historyApp);
+
+const quizmasterUID = "o3pQcqk8QgVnGD6pKJfcqhbGMAf2";
+
+const historyQuestions = [['LLWN TFRC HRST MSSY','RCK NRN DTH CHR STM STR','FRY TLF NWY RK','FLZ NVDD','CHR STMS TMD NTL TTHB LLSND'];
+ 
+const historySection = document.createElement("section");
+historySection.innerHTML = `
+  <h2>Question History</h2>
+  <div id="historyContent">Loading history...</div>
+`;
+
+document.getElementById("admin").appendChild(historySection);
+
+const historyAnswers = {};
+let historyListeners = [];
+
+function displayHistory() {
+  const container = document.getElementById("historyContent");
+  container.replaceChildren();
+
+  historyQuestions.forEach((question, index) => {
+    const number = index + 1;
+    const answers = historyAnswers[number] || {};
+
+    if (!answers.team1 && !answers.team2) return;
+
+    const block = document.createElement("div");
+    block.style.marginBottom = "24px";
+
+    const title = document.createElement("h3");
+    title.textContent = `Question ${number}: ${question}`;
+    block.appendChild(title);
+
+    ["team1", "team2"].forEach((team, i) => {
+      const paragraph = document.createElement("p");
+      const label = document.createElement("strong");
+      label.textContent = `Team ${i + 1}: `;
+
+      paragraph.appendChild(label);
+      paragraph.appendChild(
+        document.createTextNode(
+          answers[team]?.text || "No answer submitted"
+        )
+      );
+
+      block.appendChild(paragraph);
+    });
+
+    container.appendChild(block);
+  });
+
+  if (!container.children.length) {
+    container.textContent = "No previous answers yet.";
+  }
+}
+
+onAuthStateChanged(historyAuth, user => {
+  historyListeners.forEach(unsubscribe => unsubscribe());
+  historyListeners = [];
+
+  historySection.hidden = !user || user.uid !== quizmasterUID;
+
+  if (historySection.hidden) return;
+
+  historyQuestions.forEach((question, index) => {
+    const number = index + 1;
+
+    const unsubscribe = onValue(
+      ref(historyDb, `quiz/answers/${number}`),
+      snapshot => {
+        historyAnswers[number] = snapshot.val() || {};
+        displayHistory();
+      },
+      error => {
+        document.getElementById("historyContent").textContent =
+          "Unable to load history: " + error.message;
+      }
+    );
+
+    historyListeners.push(unsubscribe);
+  });
+});
+</script>
 
 <script type="module" src="buzzer.js"></script>
 
