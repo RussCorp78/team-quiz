@@ -40,10 +40,37 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
     move('resetBuzz', 'qmBuzzActions');
     move('launch', 'qmRound1', 'Start');
     move('next', 'qmRound1');
-    move('reset', 'qmRound1', 'Reset Round 1 (deletes answers)');
+    // The original Round 1 reset deletes answers, so keep it untouched and hidden.
+    // End Round uses the existing quiz/state permissions and preserves history.
+    const endRound=document.createElement('button');
+    endRound.type='button';endRound.textContent='End Round';
+    endRound.onclick=async()=>{
+      const original=byId('reset');
+      try {
+        const {getApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+        const {getDatabase,ref,get,set}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js');
+        const db=getDatabase(getApp());
+        const stateRef=ref(db,'quiz/state');
+        const snap=await get(stateRef);
+        const state=snap.val()||{};
+        await set(stateRef,{active:false,question:Math.max(0,Math.min(5,state.question||0)),ended:true});
+        byId('closeBuzz')?.click();
+      } catch(error) {alert('Could not end Round 1: '+error.message);}
+    };
+    byId('qmRound1').appendChild(endRound);
+    byId('next').addEventListener('click',()=>{byId('openBuzz')?.click();});
+    // Round 1 redraws the Next button's label; keep the dashboard wording fixed.
+    const nextButton=byId('next');
+    const fixNextLabel=()=>{if(nextButton.textContent!=='Next Question')nextButton.textContent='Next Question';};
+    new MutationObserver(fixNextLabel).observe(nextButton,{childList:true,characterData:true,subtree:true});
+    fixNextLabel();
+    const startButton=byId('launch');
+    const fixStartLabel=()=>{if(startButton.textContent!=='Start')startButton.textContent='Start';};
+    new MutationObserver(fixStartLabel).observe(startButton,{childList:true,characterData:true,subtree:true});
+    fixStartLabel();
     // Round 2 uses panel.querySelector internally, so keep its original buttons
     // inside that panel and use linked dashboard buttons instead.
-    [['r2Start','Start'],['r2Question','Show Question'],['r2Hint','Show Image'],['r2Answer','Reveal Answer'],['r2Next','Next Day'],['r2Finale','Start Finale'],['r2Lyric','Next Lyric'],['r2End','End Round']]
+    [['r2Start','Start'],['r2Hint','Show Image'],['r2Answer','Reveal Answer'],['r2Next','Next Day'],['r2Finale','Start Finale'],['r2Lyric','Next Lyric'],['r2End','End Round']]
       .forEach(([id,label])=>{
         const original=byId(id);
         if(!original)return;
@@ -54,6 +81,9 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
         new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled']});
         sync();byId('qmRound2').appendChild(proxy);
       });
+    // Put finale controls on their own line.
+    const finaleButton=[...byId('qmRound2').children].find(b=>b.textContent==='Start Finale');
+    if(finaleButton){const breaker=document.createElement('span');breaker.className='qm-row-break';byId('qmRound2').insertBefore(breaker,finaleButton);}
     const history = byId('historyContent')?.parentElement;
     if (history) byId('qmHistory').appendChild(history);
     // Keep all original scripts and status elements in the DOM, but hide their old containers.
