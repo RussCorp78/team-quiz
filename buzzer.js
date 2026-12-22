@@ -14,6 +14,40 @@ if(role==='admin') (document.querySelector('main')||document.body).appendChild(b
 else if(teamSection) teamSection.appendChild(box);
 const el=id=>document.getElementById(id);
 
+// Testing with an activate button for sounds
+const soundButton = document.createElement('button');
+
+soundButton.type = 'button';
+soundButton.textContent = '🔊 Activate Sound';
+
+box.insertBefore(soundButton, el('buzzButton'));
+
+soundButton.addEventListener('click', async () => {
+
+  try {
+    // Resume audio immediately during the user's tap
+    if (!audioContext) {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      audioContext = new AudioContextClass();
+    }
+
+    await audioContext.resume();
+
+    if (audioContext.state !== 'running') {
+      throw new Error('Audio could not be activated');
+    }
+
+    soundButton.textContent = '✅ Sound Activated';
+    soundButton.disabled = true;
+
+  } catch (error) {
+    alert('Sound activation failed: ' + error.message);
+  }
+
+});
+
 // Audio must never prevent the Firebase buzzer controls from loading.
 let audioContext=null;
 const audioBuffers={};
