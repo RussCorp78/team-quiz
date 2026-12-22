@@ -74,6 +74,39 @@ html.contestant-mode #buzzerPanel > button:first-of-type {display:none !importan
 if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
   document.documentElement.classList.add('contestant-mode');
 }
+
+/* Floating contestant buzzer */
+html.contestant-mode #buzzerPanel {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+
+  width: auto;
+  min-width: 220px;
+
+  margin: 0;
+  padding: 12px 20px;
+
+  background: rgba(0, 0, 0, 0.9);
+  border: 2px solid #fff;
+  border-radius: 20px;
+
+  text-align: center;
+}
+
+/* Keep the buzzer large and easy to press */
+html.contestant-mode #buzzButton {
+  width: 140px;
+  height: 140px;
+  margin: 0 auto;
+}
+
+/* Make sure page content isn't hidden behind it */
+html.contestant-mode #team {
+  padding-bottom: 220px;
+}
 </script></head>
   
 <body>
