@@ -70,12 +70,19 @@ if(users[role]){
         
       }else{
         const clue=document.createElement('p');clue.id='round2Clue';clue.textContent='…'+info.clue;d.appendChild(clue);
-        if(s.stage==='hint'||s.stage==='answer'){
-          const media=document.createElement('div');media.id='round2Media';d.appendChild(media);renderMedia(media,day);
-        }
-        if(s.stage==='answer'){
-          const a=document.createElement('p');a.id='round2Answer';a.textContent=info.answer;d.appendChild(a);
-        }
+       if(s.stage==='answer'){
+  const a=document.createElement('p');
+  a.id='round2Answer';
+  a.textContent=info.answer;
+  d.appendChild(a);
+}
+
+if(s.stage==='hint'||s.stage==='answer'){
+  const media=document.createElement('div');
+  media.id='round2Media';
+  d.appendChild(media);
+  renderMedia(media,day);
+}
       }
       if(role==='admin'){
         $('round2Status').textContent=s.mode==='finale'?`Finale: Day ${day} of 12`:`Day ${day} of 12: ${s.stage}`;
