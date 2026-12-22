@@ -13,7 +13,37 @@ const teamSection=document.getElementById('team');
 if(role==='admin') (document.querySelector('main')||document.body).appendChild(box);
 else if(teamSection) teamSection.appendChild(box);
 const el=id=>document.getElementById(id);
+const startSoundButton = document.createElement('button');
 
+startSoundButton.type = 'button';
+startSoundButton.textContent = '🔊 Start Sound';
+
+box.insertBefore(startSoundButton, el('buzzButton'));
+
+startSoundButton.addEventListener('click', async () => {
+  try {
+    // Resume audio directly from the user's tap
+    unlockAudio();
+
+    // Confirm both Christmas sounds are loaded
+    await loadBuzzerSounds();
+
+    if (!audioContext) {
+      throw new Error('Audio system unavailable');
+    }
+
+    await audioContext.resume();
+
+    // Play a short test of Team 1's sound
+    await playBuzzerSound('team1');
+
+    startSoundButton.textContent = '✅ Sound started';
+    startSoundButton.disabled = true;
+
+  } catch (error) {
+    alert('Could not start sound: ' + error.message);
+  }
+});
 // Audio must never prevent the Firebase buzzer controls from loading.
 let audioContext=null;
 const audioBuffers={};
