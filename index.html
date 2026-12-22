@@ -105,6 +105,46 @@ html.contestant-mode #team {
   padding-bottom: 220px;
 }
   
+
+/* Quizmaster-only consolidated control desk */
+html.quizmaster-mode body{background:#030507;color:#fff}
+html.quizmaster-mode main{max-width:1500px;width:100%;margin:0 auto;padding:16px 24px}
+html.quizmaster-mode main>h1,html.quizmaster-mode main>p.muted{display:none}
+html.quizmaster-mode #app>section:first-child{background:transparent;box-shadow:none;border-radius:0;padding:0;margin:0 0 10px;display:flex;align-items:center;gap:16px}
+html.quizmaster-mode #who{background:none;color:#fff;font-size:24px;padding:0}
+html.quizmaster-mode #logout{margin:0 0 0 auto}
+html.quizmaster-mode #status{display:none}
+html.quizmaster-mode #admin{background:transparent;box-shadow:none;padding:0;margin:0}
+html.quizmaster-mode #admin>h2,html.quizmaster-mode #admin>p,html.quizmaster-mode #admin>#launch,html.quizmaster-mode #admin>#next,html.quizmaster-mode #admin>#reset{display:none}
+html.quizmaster-mode #buzzerPanel,html.quizmaster-mode #round2Panel{display:none!important}
+html.quizmaster-mode #qmDashboard{display:block;color:#fff}
+html.quizmaster-mode .qm-top{text-align:center;margin:0 0 24px}
+html.quizmaster-mode .qm-winner{display:inline-block;background:#ddd;color:#111;border:2px solid #e36b32;min-width:320px;max-width:100%;padding:10px 22px;font-size:23px;font-weight:700}
+html.quizmaster-mode .qm-winner.team-one{color:#b40000}
+html.quizmaster-mode .qm-winner.team-two{color:#0750ae}
+html.quizmaster-mode .qm-buzz-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+html.quizmaster-mode .qm-buzz-actions button{background:#e00000;border-radius:0;margin:0;padding:10px 16px}
+html.quizmaster-mode .qm-columns{display:grid;grid-template-columns:minmax(370px,1.15fr) minmax(340px,1fr);gap:26px;align-items:start}
+html.quizmaster-mode .qm-score{display:flex;gap:28px;align-items:flex-start;margin:12px 0 26px}
+html.quizmaster-mode .qm-score>strong{padding-top:20px;font-size:18px}
+html.quizmaster-mode .qm-score-row{display:grid;grid-template-columns:90px 65px 38px 38px;gap:8px;align-items:center;margin:4px 0}
+html.quizmaster-mode .qm-score-row output{background:#fff;color:#111;border:2px solid #8bb5c9;text-align:center;padding:4px;min-height:35px}
+html.quizmaster-mode .qm-score-row button{background:#bbb;color:#000;border-radius:0;margin:0;padding:5px 0;font-size:22px}
+html.quizmaster-mode .qm-round{margin:20px 0}
+html.quizmaster-mode .qm-round h2{font-size:21px;margin:0 0 6px}
+html.quizmaster-mode .qm-actions{display:flex;flex-wrap:wrap;gap:8px}
+html.quizmaster-mode .qm-actions button{background:#27679f;border-radius:0;margin:0;padding:9px 12px}
+html.quizmaster-mode .qm-info{color:#c7d4df;font-size:14px;margin:6px 0 0}
+html.quizmaster-mode .qm-soon{font-size:13px;font-weight:400;color:#bbb}
+html.quizmaster-mode .qm-history{margin-top:24px}
+html.quizmaster-mode .qm-history summary{cursor:pointer;color:#b7d8ff}
+html.quizmaster-mode .qm-history section{background:#182535;color:#fff;box-shadow:none}
+html.quizmaster-mode .qm-right h2{font-size:20px;margin:0 0 8px}
+html.quizmaster-mode .qm-preview{background:#fff;color:#111;border:2px solid #e36b32;min-height:440px;padding:18px;font-size:22px;overflow-wrap:anywhere}
+html.quizmaster-mode #admin .qm-preview h3{display:block!important;font-size:23px;font-weight:500;margin:0 0 16px}
+html.quizmaster-mode .qm-preview p{font-size:clamp(20px,2.4vw,32px);line-height:1.35}
+html.quizmaster-mode .qm-preview img{display:block;max-width:100%;max-height:55vh;width:auto;height:auto;object-fit:contain;margin:12px auto}
+@media(max-width:850px){html.quizmaster-mode .qm-columns{grid-template-columns:1fr}html.quizmaster-mode .qm-preview{min-height:300px}html.quizmaster-mode main{padding:12px}}
 </style><!-- Visual in this file was generated with Microsoft Copilot. -->
 <script>
 if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
@@ -118,5 +158,6 @@ if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))
 
 <script type="module" src="buzzer.js"></script>
 <script type="module" src="round2.js"></script>
+  <script type="module" src="quizmaster.js"></script>
 
 </body></html>
