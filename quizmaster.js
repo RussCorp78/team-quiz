@@ -22,7 +22,6 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
           <div class="qm-round"><h2>Round 1</h2><div class="qm-actions" id="qmRound1"></div><p id="qmRound1Info" class="qm-info"></p></div>
           <div class="qm-round"><h2>Round 2</h2><div class="qm-actions" id="qmRound2"></div><p id="qmRound2Info" class="qm-info"></p></div>
           <div class="qm-round"><h2>Round 3 <span class="qm-soon">Coming soon</span></h2><div class="qm-actions"><button disabled>Start</button><button disabled>Next Question</button><button disabled>End Round</button></div></div>
-          <details class="qm-history"><summary>Round 1 question history</summary><div id="qmHistory"></div></details>
         </div>
         <div class="qm-right"><h2>Contestant preview</h2><div id="qmPreview" class="qm-preview" aria-live="polite">Waiting for a question...</div></div>
       </div>`;
@@ -45,7 +44,6 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
     const endRound=document.createElement('button');
     endRound.type='button';endRound.textContent='End Round';
     endRound.onclick=async()=>{
-      const original=byId('reset');
       try {
         const {getApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
         const {getDatabase,ref,get,set}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js');
@@ -55,7 +53,7 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
         const state=snap.val()||{};
         await set(stateRef,{active:false,question:Math.max(0,Math.min(5,state.question||0)),ended:true});
         byId('closeBuzz')?.click();
-      } catch(error) {alert('Could not end Round 1: '+error.message);}
+      } catch(error) {byId('qmRound1Info').textContent='Could not end Round 1: '+error.message;}
     };
     byId('qmRound1').appendChild(endRound);
     byId('next').addEventListener('click',()=>{byId('openBuzz')?.click();});
@@ -84,8 +82,9 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
     // Put finale controls on their own line.
     const finaleButton=[...byId('qmRound2').children].find(b=>b.textContent==='Start Finale');
     if(finaleButton){const breaker=document.createElement('span');breaker.className='qm-row-break';byId('qmRound2').insertBefore(breaker,finaleButton);}
+    // Hide the old history panel; leave round1.js and its Firebase listeners unchanged.
     const history = byId('historyContent')?.parentElement;
-    if (history) byId('qmHistory').appendChild(history);
+    if (history) history.hidden = true;
     // Keep all original scripts and status elements in the DOM, but hide their old containers.
     const winner = byId('qmWinner');
     const status = byId('buzzStatus');
