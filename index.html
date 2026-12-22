@@ -68,13 +68,6 @@ html.contestant-mode #buzzerPanel > button:first-of-type {display:none !importan
  html.contestant-mode #questionText {min-height:210px;}
  html.contestant-mode body::before {background-size:100% 100%;}
 }
-
-</style><!-- Visual in this file was generated with Microsoft Copilot. -->
-<script>
-if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
-  document.documentElement.classList.add('contestant-mode');
-}
-
 /* Floating contestant buzzer */
 html.contestant-mode #buzzerPanel {
   position: fixed;
@@ -106,6 +99,12 @@ html.contestant-mode #buzzButton {
 /* Make sure page content isn't hidden behind it */
 html.contestant-mode #team {
   padding-bottom: 220px;
+}
+  
+</style><!-- Visual in this file was generated with Microsoft Copilot. -->
+<script>
+if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
+  document.documentElement.classList.add('contestant-mode');
 }
 </script></head>
   
