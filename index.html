@@ -19,7 +19,62 @@
   #buzzerPanel > button:first-of-type {
   display: none !important;
 }
-</style></head>
+
+/* Christmas contestant view only. Quizmaster and login screens keep their existing styles. */
+html.contestant-mode body { background:#030507; color:#fff; }
+html.contestant-mode body::before {
+  content:""; position:fixed; inset:0; z-index:10; pointer-events:none;
+  background:url("christmas-lights.png") center center / 100% 100% no-repeat;
+}
+html.contestant-mode main { max-width:1180px; width:calc(100% - 96px); margin:0 auto; padding:24px 0 50px; }
+html.contestant-mode main > h1, html.contestant-mode main > p.muted { display:none; }
+html.contestant-mode #app > section:first-child {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  background:transparent; box-shadow:none; margin:0 0 22px; padding:0 0 8px; border-radius:0;
+}
+html.contestant-mode #who { background:transparent; color:#fff; font-size:clamp(20px,2.4vw,29px); padding:0; font-weight:600; }
+html.contestant-mode #logout { margin:0; background:#485e77; border:2px solid #fff; padding:12px 18px; }
+html.contestant-mode #status { display:none; }
+html.contestant-mode #team {
+  background:#fff; color:#111; box-shadow:none; border:2px solid #87b7cf;
+  padding:22px 26px 0; border-radius:0; margin:0;
+}
+html.contestant-mode #teamHeading {font-size:clamp(20px,2.6vw,32px);font-weight:500;margin:0 0 20px;}
+html.contestant-mode #questionText {
+  min-height:clamp(160px,24vh,285px); margin:0;
+  font-size:clamp(25px,3.4vw,45px); line-height:1.25; font-weight:600; overflow-wrap:anywhere;
+}
+html.contestant-mode #buzzerPanel {
+  background:#030507; color:#fff; box-shadow:none; border-radius:0;
+  margin:0 -26px; padding:22px 16px 35px; text-align:center;
+}
+html.contestant-mode #buzzerPanel h2 {display:none;}
+html.contestant-mode #buzzStatus {font-size:clamp(20px,2.5vw,30px);font-weight:600;min-height:38px;margin:0 0 20px;}
+html.contestant-mode #buzzButton {
+  display:block; width:clamp(128px,18vw,176px); height:clamp(128px,18vw,176px);
+  border-radius:50%; margin:0 auto; padding:0;
+  border:5px solid #ececec; background:linear-gradient(145deg,#ff2727,#d80000);
+  color:#fff; font-size:clamp(22px,3vw,32px);font-weight:800;
+  box-shadow:0 5px 0 #686868, inset 0 0 0 4px #a80000,0 9px 20px #0008;
+}
+html.contestant-mode #buzzButton:disabled {opacity:.43;filter:grayscale(.3);}
+html.contestant-mode #buzzButton:not(:disabled):active {transform:translateY(3px);box-shadow:0 2px 0 #686868,inset 0 0 0 4px #a80000;}
+html.contestant-mode #buzzerPanel > button:first-of-type {display:none !important;}
+@media(max-width:650px){
+ html.contestant-mode main {width:calc(100% - 52px);padding-top:44px;}
+ html.contestant-mode #app > section:first-child {margin-bottom:12px;}
+ html.contestant-mode #team {padding:18px 16px 0;}
+ html.contestant-mode #buzzerPanel {margin:0 -16px;padding-bottom:32px;}
+ html.contestant-mode #questionText {min-height:210px;}
+ html.contestant-mode body::before {background-size:100% 100%;}
+}
+
+</style><!-- Visual in this file was generated with Microsoft Copilot. -->
+<script>
+if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
+  document.documentElement.classList.add('contestant-mode');
+}
+</script></head>
   
 <body>
   <main><h1>Team Quiz Test</h1><p class="muted">Live two-team quiz · 3 questions</p><section id="login"><h2 id="loginTitle">Sign in</h2><p class="muted" id="roleHint"></p><form id="loginForm"><label for="email">Email</label><input id="email" type="email" required autocomplete="username"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"><button>Sign in</button></form><p class="error" id="loginError" role="alert"></p></section><div id="app" class="hidden"><section><span class="badge" id="who"></span><button id="logout" class="secondary" type="button">Sign out</button><p id="status" class="muted" aria-live="polite">Connecting...</p></section><section id="admin" class="hidden"><h2>Quizmaster controls</h2><p id="adminQuestion"></p><button id="launch" type="button">Launch Question 1</button><button id="next" type="button">Next question</button><button id="reset" type="button" class="secondary">Reset quiz</button><h3>Submissions</h3><p id="a1"></p><div id="v1" class="answer"></div><p id="a2"></p><div id="v2" class="answer"></div></section><section id="team" class="hidden"><h2 id="teamHeading">Waiting for quizmaster</h2><p id="questionText"></p><form id="answerForm" class="hidden"><label for="answer">Your answer</label><input id="answer" maxlength="500" required autocomplete="off"><button id="submitAnswer">Submit answer</button></form><p id="teamMessage" aria-live="polite"></p></section></div></main>
@@ -87,7 +142,7 @@ const historyDb = getDatabase(historyApp);
 
 const quizmasterUID = "o3pQcqk8QgVnGD6pKJfcqhbGMAf2";
 
-const historyQuestions = [['LLWN TFRC HRST MSSY','RCK NRN DTH CHR STM STR','FRY TLF NWY RK','FLZ NVDD','CHR STMS TMD NTL TTHB LLSND'];
+const historyQuestions = ['LLWN TFRC HRST MSSY','RCK NRN DTH CHR STM STR','FRY TLF NWY RK','FLZ NVDD','CHR STMS TMD NTL TTHB LLSND'];
  
 const historySection = document.createElement("section");
 historySection.innerHTML = `
