@@ -1,7 +1,7 @@
 // Round 2 musical introduction. Does not change Round 2 questions or buzzer logic.
 import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getDatabase,ref,onValue,set} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {getDatabase,ref,onValue,set,get} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const role=new URLSearchParams(location.search).get('role');
 const ids={admin:'o3pQcqk8QgVnGD6pKJfcqhbGMAf2',team1:'lo4m9BjcmhN5AZz5oifpdGsRVmY2',team2:'2EcKT6xeJzNdgYU6J9TAPTBFVjv1'};
 if(ids[role]){
@@ -24,10 +24,76 @@ if(ids[role]){
   };
   if(role==='admin'){
    const play=document.createElement('button');play.type='button';play.textContent='Play Christmas Intro';play.id='r2IntroPlay';
-   play.onclick=async()=>{
-    try{await set(signal,{id:Date.now()});}
-    catch(e){message.textContent='Could not send music command: '+e.message;}
-   };
+   play.onclick = async () => {
+  try {
+    const stateRef = ref(db, 'quiz/round2');
+    const snapshot = await get(stateRef);
+    const state = snapshot.val();
+
+    if (state?.mode === 'days' && !state.clueShown) {
+      const currentDay = state.day;
+
+      // Show the opening line, but keep the clue hidden.
+      await set(stateRef, {
+        ...state,
+        introPlaying: true
+      });
+
+      // Play the music on all screens.
+      await set(signal, { id: Date.now() });
+
+      // Wait for the music duration, then reveal the clue.
+      const revealClue = async () => {
+        const latest = (await get(stateRef)).val();
+
+        if (
+          latest?.mode === 'days' &&
+          latest.day === currentDay &&
+          !latest.clueShown
+        ) {
+          await set(stateRef, {
+            ...latest,
+            introPlaying: false,
+            clueShown: true
+          });
+        }
+      };
+
+      const scheduleReveal = () => {
+        const duration = audio.duration;
+
+        if (Number.isFinite(duration) && duration > 0) {
+          setTimeout(() => {
+            revealClue().catch(error => {
+              message.textContent = error.message;
+            });
+          }, Math.ceil(duration * 1000) + 250);
+        } else {
+          message.textContent =
+            'Music duration unavailable. Clue not revealed.';
+        }
+      };
+
+      if (audio.readyState >= 1) {
+        scheduleReveal();
+      } else {
+        audio.addEventListener(
+          'loadedmetadata',
+          scheduleReveal,
+          { once: true }
+        );
+      }
+
+    } else {
+      // Allow the music to be replayed without changing the question.
+      await set(signal, { id: Date.now() });
+    }
+
+  } catch (error) {
+    message.textContent = 'Intro error: ' + error.message;
+  }
+};
+
    audio.addEventListener('ended',async()=>{
      if(pendingDay===null)return;
      const day=pendingDay;pendingDay=null;
