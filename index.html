@@ -149,6 +149,16 @@ html.quizmaster-mode #admin .qm-preview h3{display:block!important;font-size:23p
 html.quizmaster-mode .qm-preview p{font-size:clamp(20px,2.4vw,32px);line-height:1.35}
 html.quizmaster-mode .qm-preview img{display:block;max-width:100%;max-height:55vh;width:auto;height:auto;object-fit:contain;margin:12px auto}
 @media(max-width:850px){html.quizmaster-mode .qm-columns{grid-template-columns:1fr}html.quizmaster-mode .qm-preview{min-height:300px}html.quizmaster-mode main{padding:12px}}
+
+/* Hide the unused Round 1 question history */
+html.quizmaster-mode #admin > section:not(#round3Panel) {
+  display: none !important;
+}
+  /* Remove unnecessary space beneath Rounds 2 and 3 */
+html.contestant-mode #team.round2-active,
+html.contestant-mode #team.round3-active {
+  padding-bottom: 0;
+}
 </style><!-- Visual in this file was generated with Microsoft Copilot. -->
 <script>
 if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))) {
