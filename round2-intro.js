@@ -1,13 +1,14 @@
 // Round 2 musical introduction. Does not change Round 2 questions or buzzer logic.
 import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getDatabase,ref,onValue,set,get} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {getDatabase,ref,onValue,set} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 const role=new URLSearchParams(location.search).get('role');
 const ids={admin:'o3pQcqk8QgVnGD6pKJfcqhbGMAf2',team1:'lo4m9BjcmhN5AZz5oifpdGsRVmY2',team2:'2EcKT6xeJzNdgYU6J9TAPTBFVjv1'};
 if(ids[role]){
  const auth=getAuth(getApp()),db=getDatabase(getApp());
  const signal=ref(db,'quiz/round2Intro');
  const audio=new Audio('round2-intro.mp3');audio.preload='auto';
+ let pendingDay=null;
  let lastId=null,first=true,unsub=null;
  const message=document.createElement('span');message.id='r2IntroMessage';message.setAttribute('aria-live','polite');
  message.style.cssText='display:block;font-size:13px;margin-top:6px;color:#53718a';
@@ -24,17 +25,20 @@ if(ids[role]){
   if(role==='admin'){
    const play=document.createElement('button');play.type='button';play.textContent='Play Christmas Intro';play.id='r2IntroPlay';
    play.onclick=async()=>{
-    try{
-       const stateRef=ref(db,'quiz/round2');
-       const snapshot=await get(stateRef);
-       const state=snapshot.val();
-       if(state?.mode==='days' && !state.clueShown){
-         await set(stateRef,{...state,clueShown:true});
-       }
-       await set(signal,{id:Date.now()});
-      }
+    try{await set(signal,{id:Date.now()});}
     catch(e){message.textContent='Could not send music command: '+e.message;}
    };
+   audio.addEventListener('ended',async()=>{
+     if(pendingDay===null)return;
+     const day=pendingDay;pendingDay=null;
+     try{
+       const stateRef=ref(db,'quiz/round2');
+       const snapshot=await get(stateRef);const state=snapshot.val();
+       if(state?.mode==='days' && state.day===day && state.introPlaying && !state.clueShown){
+         await set(stateRef,{...state,introPlaying:false,clueShown:true});
+       }
+     }catch(e){message.textContent='Could not reveal clue: '+e.message;}
+   });
    target.appendChild(play);
    const info=document.getElementById('qmRound2Info');if(info)info.after(message);else target.after(message);
    // Quizmaster also needs to enable audio on their own laptop.
