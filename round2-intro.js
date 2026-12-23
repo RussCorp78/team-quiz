@@ -1,0 +1,51 @@
+// Round 2 musical introduction. Does not change Round 2 questions or buzzer logic.
+import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getDatabase,ref,onValue,set} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+const role=new URLSearchParams(location.search).get('role');
+const ids={admin:'o3pQcqk8QgVnGD6pKJfcqhbGMAf2',team1:'lo4m9BjcmhN5AZz5oifpdGsRVmY2',team2:'2EcKT6xeJzNdgYU6J9TAPTBFVjv1'};
+if(ids[role]){
+ const auth=getAuth(getApp()),db=getDatabase(getApp());
+ const signal=ref(db,'quiz/round2Intro');
+ const audio=new Audio('round2-intro.mp3');audio.preload='auto';
+ let lastId=null,first=true,unsub=null;
+ const message=document.createElement('span');message.id='r2IntroMessage';message.setAttribute('aria-live','polite');
+ message.style.cssText='display:block;font-size:13px;margin-top:6px;color:#53718a';
+ const target=role==='admin'?document.getElementById('qmRound2'):document.getElementById('team');
+ if(target){
+  const enable=document.createElement('button');enable.type='button';enable.id='r2IntroEnable';enable.textContent='Enable Christmas Intro Audio';
+  enable.onclick=async()=>{
+   try{
+    // A local user gesture may be needed before remotely requested sound plays.
+    audio.muted=true;await audio.play();audio.pause();audio.currentTime=0;audio.muted=false;
+    message.textContent='Christmas intro audio enabled.';
+   }catch(e){audio.muted=false;message.textContent='Audio activation unsuccessful: '+e.message;}
+  };
+  if(role==='admin'){
+   const play=document.createElement('button');play.type='button';play.textContent='Play Christmas Intro';play.id='r2IntroPlay';
+   play.onclick=async()=>{
+    try{await set(signal,{id:Date.now()});}
+    catch(e){message.textContent='Could not send music command: '+e.message;}
+   };
+   target.appendChild(play);
+   const info=document.getElementById('qmRound2Info');if(info)info.after(message);else target.after(message);
+   // Quizmaster also needs to enable audio on their own laptop.
+   target.appendChild(enable);
+  }else{
+   const panel=document.createElement('div');panel.id='r2IntroAudioSetup';panel.style.cssText='padding:6px 0';
+   panel.append(enable,message);target.appendChild(panel);
+  }
+  onAuthStateChanged(auth,user=>{
+   if(unsub){unsub();unsub=null;}first=true;
+   if(!user||user.uid!==ids[role])return;
+   unsub=onValue(signal,snap=>{
+    const value=snap.val();
+    if(first){first=false;lastId=value?.id??null;return;}
+    if(!value||value.id===lastId)return;
+    lastId=value.id;
+    audio.pause();audio.currentTime=0;
+    audio.play().then(()=>{message.textContent='Playing Christmas intro.';}).catch(e=>{message.textContent='Music could not play automatically: '+e.message;});
+   },e=>{message.textContent='Music connection error: '+e.message;});
+  });
+ }
+}
