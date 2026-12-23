@@ -9,23 +9,26 @@ if(ids[role]){
  if(host){
   const recorder=document.createElement('section');recorder.id='r3Recorder';recorder.hidden=true;
   recorder.innerHTML=`<h3>Record your backwards quote</h3>
-   <canvas id="r3Wave" width="520" height="100" aria-label="Microphone waveform"></canvas>
    <div class="r3-rec-buttons"><button id="r3Record" type="button">Start Recording</button><button id="r3Stop" type="button" disabled>Stop</button></div>
+   <canvas id="r3Wave" width="520" height="70" aria-label="Microphone waveform"></canvas>
    <label class="r3-trim"><input type="checkbox" id="r3Trim" checked> Remove leading and trailing silence</label>
    <div class="r3-rec-buttons"><button id="r3Normal" type="button" disabled>Play Normal (private)</button><button id="r3Reverse" type="button" disabled>Play Reversed (private test)</button></div>
    <p id="r3RecStatus" aria-live="polite">Ready to record.</p>
    <p class="r3-note">Testing stage: both playback buttons are private to this laptop. Sharing with everyone comes next.</p>`;
-  host.appendChild(recorder);
+  // Place recorder immediately after the quote/transcript, before audio setup messages.
+  host.insertBefore(recorder,host.querySelector('#r3EnableAudio'));
   const $=id=>recorder.querySelector('#'+id);
   const css=document.createElement('style');css.textContent=`
    #r3Recorder{background:#f6f9fd;color:#152232;border:1px solid #a4bdc9;margin:14px 0;padding:16px;border-radius:8px}
    #r3Recorder h3{margin:0 0 10px}
-   #r3Wave{display:block;width:100%;height:100px;background:#111827;border-radius:8px;margin:10px 0}
+   #r3Wave{display:block;width:100%;height:70px;background:#111827;border-radius:8px;margin:8px 0}
    #r3Recorder .r3-rec-buttons{display:flex;flex-wrap:wrap;gap:8px}
    #r3Recorder button{margin:4px 0}
    #r3Recorder .r3-trim{display:flex;align-items:center;gap:8px;font-weight:normal}
    #r3Recorder .r3-trim input{width:auto}
    #r3Recorder .r3-note{font-size:14px;color:#43536a}
+   #r3Recorder h3{font-size:18px}
+   #r3Recorder{padding:10px 14px;margin:4px 0 12px}
    `;document.head.appendChild(css);
   const canvas=$('r3Wave'),ctx=canvas.getContext('2d');
   let stream=null,mediaRecorder=null,chunks=[],buffer=null,audioCtx=null,analyser=null,source=null,animation=null,playSource=null;
