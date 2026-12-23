@@ -2,6 +2,7 @@
 import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {publishReversed} from './round3-shared-audio.js';
 const role=new URLSearchParams(location.search).get('role');
 const ids={team1:'lo4m9BjcmhN5AZz5oifpdGsRVmY2',team2:'2EcKT6xeJzNdgYU6J9TAPTBFVjv1'};
 if(ids[role]){
@@ -12,9 +13,9 @@ if(ids[role]){
    <div class="r3-rec-buttons"><button id="r3Record" type="button">Start Recording</button><button id="r3Stop" type="button" disabled>Stop</button></div>
    <canvas id="r3Wave" width="520" height="70" aria-label="Microphone waveform"></canvas>
    <label class="r3-trim"><input type="checkbox" id="r3Trim" checked> Remove leading and trailing silence</label>
-   <div class="r3-rec-buttons"><button id="r3Normal" type="button" disabled>Play Normal (private)</button><button id="r3Reverse" type="button" disabled>Play Reversed (private test)</button></div>
+   <div class="r3-rec-buttons"><button id="r3Normal" type="button" disabled>Play Normal (private)</button><button id="r3Reverse" type="button" disabled>Play Reversed (everyone)</button></div>
    <p id="r3RecStatus" aria-live="polite">Ready to record.</p>
-   <p class="r3-note">Testing stage: both playback buttons are private to this laptop. Sharing with everyone comes next.</p>`;
+   <p class="r3-note">Play Normal stays private. Play Reversed shares up to 8 seconds with everyone.</p>`;
   // Place recorder immediately after the quote/transcript, before audio setup messages.
   host.insertBefore(recorder,host.querySelector('#r3EnableAudio'));
   const $=id=>recorder.querySelector('#'+id);
@@ -98,7 +99,24 @@ if(ids[role]){
     say(`${reverse?'Playing reversed':'Playing normal'} privately (${copy.duration.toFixed(1)} seconds).`);
    }catch(e){say('Playback error: '+e.message);}
   }
-  $('r3Normal').onclick=()=>play(false);$('r3Reverse').onclick=()=>play(true);
+  $('r3Normal').onclick=()=>play(false);
+  $('r3Reverse').onclick=async()=>{
+   if(!allowed||!buffer||!activeQuestion)return;
+   const btn=$('r3Reverse');btn.disabled=true;
+   try{
+    const src=trim(buffer),length=Math.min(src.length,Math.floor(src.sampleRate*8));
+    const reversed=audioCtx.createBuffer(src.numberOfChannels,length,src.sampleRate);
+    for(let ch=0;ch<src.numberOfChannels;ch++){
+     const original=src.getChannelData(ch),target=reversed.getChannelData(ch);
+     // Reverse the complete trimmed recording, then retain the first 8 seconds.
+     for(let i=0;i<length;i++)target[i]=original[src.length-1-i];
+    }
+    say('Sharing reversed recording...');
+    const seconds=await publishReversed(reversed,activeQuestion,role);
+    say(`Shared ${seconds.toFixed(1)} seconds. Other screens should play it.`);
+   }catch(e){say('Could not share recording: '+e.message);}
+   finally{btn.disabled=!allowed||!buffer;}
+  };
   idle();
   onAuthStateChanged(getAuth(getApp()),user=>{
    if(unsubscribe){unsubscribe();unsubscribe=null;}
