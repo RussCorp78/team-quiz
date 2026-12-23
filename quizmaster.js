@@ -21,7 +21,7 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
           </div>
           <div class="qm-round"><h2>Round 1</h2><div class="qm-actions" id="qmRound1"></div><p id="qmRound1Info" class="qm-info"></p></div>
           <div class="qm-round"><h2>Round 2</h2><div class="qm-actions" id="qmRound2"></div><p id="qmRound2Info" class="qm-info"></p></div>
-          <div class="qm-round"><h2>Round 3 <span class="qm-soon">Coming soon</span></h2><div class="qm-actions"><button disabled>Start</button><button disabled>Next Question</button><button disabled>End Round</button></div></div>
+          <div class="qm-round"><h2>Round 3</h2><div class="qm-actions" id="qmRound3"></div><p id="qmRound3Info" class="qm-info"></p></div>
         </div>
         <div class="qm-right"><h2>Contestant preview</h2><div id="qmPreview" class="qm-preview" aria-live="polite">Waiting for a question...</div></div>
       </div>`;
@@ -79,6 +79,21 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
         new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled']});
         sync();byId('qmRound2').appendChild(proxy);
       });
+    // Linked controls keep Round 3's own event handlers inside its panel.
+    [['r3Start','Start'],['r3Clip','Play Clip'],['r3Transcript','Show Transcript'],['r3Answer','Reveal Answer'],['r3Original','Play Original'],['r3Next','Next Question'],['r3End','End Round'],['r3EnableAudio','Enable Audio']]
+      .forEach(([id,label])=>{
+        const original=byId(id);if(!original)return;
+        const proxy=document.createElement('button');proxy.type='button';proxy.textContent=label;
+        proxy.onclick=()=>original.click();
+        const sync=()=>{proxy.disabled=original.disabled;};
+        new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled']});
+        sync();byId('qmRound3').appendChild(proxy);
+      });
+    const r3Status=byId('round3Status');
+    const r3AudioStatus=byId('r3AudioStatus');
+    const syncR3=()=>{byId('qmRound3Info').textContent=[r3Status?.textContent,r3AudioStatus?.textContent].filter(Boolean).join(' | ');};
+    for(const node of [r3Status,r3AudioStatus])if(node)new MutationObserver(syncR3).observe(node,{childList:true,characterData:true,subtree:true});
+    syncR3();
     // Put finale controls on their own line.
     const finaleButton=[...byId('qmRound2').children].find(b=>b.textContent==='Start Finale');
     if(finaleButton){const breaker=document.createElement('span');breaker.className='qm-row-break';byId('qmRound2').insertBefore(breaker,finaleButton);}
@@ -115,6 +130,12 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
     showScores();
     const preview=byId('qmPreview');
     function renderPreview(){
+      const r3=byId('round3Display');
+      if(r3 && !r3.hidden && r3.children.length){
+        const copy=r3.cloneNode(true);copy.removeAttribute('id');
+        copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+        preview.replaceChildren(copy);return;
+      }
       const r2=byId('round2Display');
       const r2Visible=r2 && !r2.hidden && r2.children.length;
       preview.replaceChildren();
@@ -132,7 +153,7 @@ if (new URLSearchParams(location.search).get('role') === 'admin') {
       preview.append(label,q);
     }
     const observe=(id)=>{const el=byId(id);if(el)new MutationObserver(renderPreview).observe(el,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});};
-    ['round2Display','adminQuestion','status'].forEach(observe);
+    ['round2Display','round3Display','adminQuestion','status'].forEach(observe);
     // Round 2 creates its display synchronously as a module; observe when available.
     const r2Display=byId('round2Display');
     if(!r2Display){const watch=new MutationObserver(()=>{if(byId('round2Display')){watch.disconnect();observe('round2Display');renderPreview();}});watch.observe(admin,{childList:true,subtree:true});}
