@@ -64,7 +64,7 @@ if(users[role]){
       const day=s.day,info=days[day-1];
       if(!info)return;
       d.replaceChildren();
-      if(s.mode==='days' && day===1 && s.stage==='question' && !s.clueShown){
+      if(s.mode==='days' && day===1 && s.stage==='question' && !s.clueShown && !s.introPlaying){
         const title=document.createElement('img');
         title.src='round2-title.png';title.alt='MARVEL 12 Days of Christmas';
         title.id='round2Title';title.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto';
@@ -105,11 +105,11 @@ if(s.stage==='hint'||s.stage==='answer'){
     async function update(s){try{await set(ref(db,'quiz/round2'),s)}catch(e){if(role==='admin')$('round2Status').textContent='Unable to update: '+e.message;}}
     if(role==='admin'){
       const bind=(id,fn)=>$(id).addEventListener('click',()=>fn());
-      bind('r2Start',()=>update({mode:'days',day:1,stage:'question',clueShown:false}));
-      bind('r2Question',()=>state?.mode==='days'&&update({...state,stage:'question',clueShown:false}));
+      bind('r2Start',()=>update({mode:'days',day:1,stage:'question',clueShown:false,introPlaying:false}));
+      bind('r2Question',()=>state?.mode==='days'&&update({...state,stage:'question',clueShown:false,introPlaying:false}));
       bind('r2Hint',()=>state?.mode==='days'&&update({...state,stage:'hint'}));
       bind('r2Answer',()=>state?.mode==='days'&&update({...state,stage:'answer'}));
-      bind('r2Next',()=>state?.mode==='days'&&state.day<12&&update({mode:'days',day:state.day+1,stage:'question',clueShown:false}));
+      bind('r2Next',()=>state?.mode==='days'&&state.day<12&&update({mode:'days',day:state.day+1,stage:'question',clueShown:false,introPlaying:false}));
       bind('r2Finale',()=>update({mode:'finale',day:12,stage:'answer'}));
       bind('r2Lyric',()=>state?.mode==='finale'&&state.day>1&&update({mode:'finale',day:state.day-1,stage:'answer'}));
       bind('r2End',()=>update({mode:'off',day:1,stage:'question'}));
