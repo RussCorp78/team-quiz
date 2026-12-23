@@ -64,12 +64,22 @@ if(users[role]){
       const day=s.day,info=days[day-1];
       if(!info)return;
       d.replaceChildren();
-      const h=document.createElement('h2');h.textContent=s.mode==='finale'?`Finale: Day ${day}`:`On the ${ordinal[day-1]} day of Christmas...`;d.appendChild(h);
+      if(s.mode==='days' && day===1 && s.stage==='question' && !s.clueShown){
+        const title=document.createElement('img');
+        title.src='round2-title.png';title.alt='MARVEL 12 Days of Christmas';
+        title.id='round2Title';title.style.cssText='display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:auto';
+        title.onerror=()=>{title.replaceWith(Object.assign(document.createElement('h2'),{textContent:'MARVEL 12 DAYS OF CHRISTMAS'}));};
+        d.appendChild(title);
+      }else{
+        const h=document.createElement('h2');h.textContent=s.mode==='finale'?`Finale: Day ${day}`:`On the ${ordinal[day-1]} day of Christmas...`;d.appendChild(h);
+      }
       if(s.mode==='finale'){
         const media=document.createElement('div');media.id='round2Media';d.appendChild(media);renderMedia(media,day);
         
       }else{
-        const clue=document.createElement('p');clue.id='round2Clue';clue.textContent='…'+info.clue;d.appendChild(clue);
+        if(s.clueShown || s.stage==='hint' || s.stage==='answer'){
+          const clue=document.createElement('p');clue.id='round2Clue';clue.textContent='…'+info.clue;d.appendChild(clue);
+        }
        if(s.stage==='answer'){
   const a=document.createElement('p');
   a.id='round2Answer';
@@ -86,7 +96,7 @@ if(s.stage==='hint'||s.stage==='answer'){
       }
       if(role==='admin'){
         $('round2Status').textContent=s.mode==='finale'?`Finale: Day ${day} of 12`:`Day ${day} of 12: ${s.stage}`;
-        $('r2Question').disabled=s.mode!=='days';$('r2Hint').disabled=s.mode!=='days';$('r2Answer').disabled=s.mode!=='days';
+        $('r2Question').disabled=s.mode!=='days';$('r2Hint').disabled=s.mode!=='days'||!s.clueShown;$('r2Answer').disabled=s.mode!=='days'||!s.clueShown;
         $('r2Next').disabled=s.mode!=='days'||day>=12;
         $('r2Lyric').disabled=s.mode!=='finale'||day<=1;
         $('r2Finale').disabled=s.mode==='finale';
@@ -95,11 +105,11 @@ if(s.stage==='hint'||s.stage==='answer'){
     async function update(s){try{await set(ref(db,'quiz/round2'),s)}catch(e){if(role==='admin')$('round2Status').textContent='Unable to update: '+e.message;}}
     if(role==='admin'){
       const bind=(id,fn)=>$(id).addEventListener('click',()=>fn());
-      bind('r2Start',()=>update({mode:'days',day:1,stage:'question'}));
-      bind('r2Question',()=>state?.mode==='days'&&update({...state,stage:'question'}));
+      bind('r2Start',()=>update({mode:'days',day:1,stage:'question',clueShown:false}));
+      bind('r2Question',()=>state?.mode==='days'&&update({...state,stage:'question',clueShown:false}));
       bind('r2Hint',()=>state?.mode==='days'&&update({...state,stage:'hint'}));
       bind('r2Answer',()=>state?.mode==='days'&&update({...state,stage:'answer'}));
-      bind('r2Next',()=>state?.mode==='days'&&state.day<12&&update({mode:'days',day:state.day+1,stage:'question'}));
+      bind('r2Next',()=>state?.mode==='days'&&state.day<12&&update({mode:'days',day:state.day+1,stage:'question',clueShown:false}));
       bind('r2Finale',()=>update({mode:'finale',day:12,stage:'answer'}));
       bind('r2Lyric',()=>state?.mode==='finale'&&state.day>1&&update({mode:'finale',day:state.day-1,stage:'answer'}));
       bind('r2End',()=>update({mode:'off',day:1,stage:'question'}));
