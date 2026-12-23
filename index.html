@@ -139,6 +139,7 @@ html.quizmaster-mode #qmRound2 .qm-finale-start::before{content:none}
 html.quizmaster-mode #qmRound2 .qm-finale-start{margin-left:0}
 html.quizmaster-mode .qm-info{color:#c7d4df;font-size:14px;margin:6px 0 0}
 html.quizmaster-mode .qm-soon{font-size:13px;font-weight:400;color:#bbb}
+html.quizmaster-mode #qmRound3{display:flex;flex-wrap:wrap;gap:8px}
 html.quizmaster-mode .qm-history{margin-top:24px}
 html.quizmaster-mode .qm-history summary{cursor:pointer;color:#b7d8ff}
 html.quizmaster-mode .qm-history section{background:#182535;color:#fff;box-shadow:none}
@@ -161,6 +162,7 @@ if (['team1','team2'].includes(new URLSearchParams(location.search).get('role'))
 
 <script type="module" src="buzzer.js"></script>
 <script type="module" src="round2.js"></script>
+  <script type="module" src="round3.js"></script>
   <script type="module" src="quizmaster.js"></script>
 
 </body></html>
